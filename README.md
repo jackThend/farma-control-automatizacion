@@ -21,7 +21,23 @@ Después de la compilación se puede iniciar la aplicación con:
 java -jar target/farma-control-automatizacion-0.1.0.jar
 ```
 
-El servicio utiliza el puerto `8080` de forma predeterminada, también se puede indicar otro puerto mediante la variable de entorno `PORT`, la página principal queda disponible en `http://localhost:8080` y la comprobación de estado en `http://localhost:8080/estado`.
+El servicio utiliza el puerto `8080` de forma predeterminada, también se puede indicar otro puerto mediante la variable de entorno `PORT`, la página principal queda disponible en `http://localhost:8080`, la comprobación de estado en `http://localhost:8080/estado` y el listado de medicamentos en `http://localhost:8080/inventario`.
+
+## Pruebas automatizadas
+
+Las pruebas unitarias se encuentran en `src/test/java` y revisan el registro de medicamentos, la suma de stock, el descuento después de una venta y el rechazo de ventas con stock insuficiente, para ejecutarlas se utiliza:
+
+```bash
+mvn test
+```
+
+Las pruebas de integración tienen el sufijo `IT`, inician el servidor en un puerto disponible y realizan solicitudes HTTP a la página principal, a la ruta de estado y al inventario, se ejecutan junto con las pruebas unitarias mediante:
+
+```bash
+mvn clean verify
+```
+
+El workflow `.github/workflows/ci.yml` define el pipeline de integración continua en GitHub Actions, contiene etapas de compilación, pruebas unitarias y pruebas de integración, y se ejecuta con cambios en `main` o `develop`, además de las solicitudes de integración dirigidas a esas ramas.
 
 ## Flujo de ramas
 

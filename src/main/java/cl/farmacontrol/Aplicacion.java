@@ -18,14 +18,24 @@ public class Aplicacion {
             puerto = Integer.parseInt(puertoEntorno);
         }
 
-        HttpServer servidor = HttpServer.create(new InetSocketAddress(puerto), 0);
-        servidor.createContext("/", new ManejadorInicio());
-        servidor.createContext("/estado", new ManejadorEstado());
-        servidor.setExecutor(null);
+        HttpServer servidor = crearServidor(puerto);
         servidor.start();
 
         // System.out.println("puerto usado: " + puerto);
         System.out.println("Servidor iniciado en http://localhost:" + puerto);
+    }
+
+    static HttpServer crearServidor(int puerto) throws IOException {
+        GestorInventario gestor = new GestorInventario();
+        gestor.registrarMedicamento("Paracetamol", 20);
+        gestor.registrarMedicamento("Ibuprofeno", 15);
+
+        HttpServer servidor = HttpServer.create(new InetSocketAddress(puerto), 0);
+        servidor.createContext("/", new ManejadorInicio());
+        servidor.createContext("/estado", new ManejadorEstado());
+        servidor.createContext("/inventario", new ManejadorInventario(gestor));
+        servidor.setExecutor(null);
+        return servidor;
     }
 
     private static void responder(HttpExchange intercambio, String contenido, String tipo) throws IOException {
@@ -51,6 +61,19 @@ public class Aplicacion {
         @Override
         public void handle(HttpExchange intercambio) throws IOException {
             responder(intercambio, "{\"estado\":\"ok\"}", "application/json");
+        }
+    }
+
+    private static class ManejadorInventario implements HttpHandler {
+        private final GestorInventario gestor;
+
+        public ManejadorInventario(GestorInventario gestor) {
+            this.gestor = gestor;
+        }
+
+        @Override
+        public void handle(HttpExchange intercambio) throws IOException {
+            responder(intercambio, gestor.obtenerResumenJson(), "application/json");
         }
     }
 }
