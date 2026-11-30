@@ -1,6 +1,12 @@
 # FarmaControl - Automatización de pruebas
 
-Proyecto Java desarrollado para el examen de Automatización de Pruebas, la aplicación expone una página de inicio y una ruta de estado para comprobar que el servicio está funcionando, mientras que el proyecto Maven incluye JUnit 5 y Selenium para las pruebas automatizadas.
+Proyecto Java desarrollado para el examen de Automatización de Pruebas. La aplicación expone una página de inicio, una ruta de estado y un listado de medicamentos, y el proyecto Maven incluye JUnit 5 y Selenium para las pruebas automatizadas.
+
+## Estrategia de pruebas
+
+Las pruebas se separaron en tres niveles. Las unitarias revisan la lógica del inventario sin levantar el servidor y son las más rápidas. Las de integración levantan el servidor en un puerto libre y comprueban las respuestas HTTP. Las de aceptación se ejecutan contra la versión ya desplegada en el ambiente de prueba, así que confirman que lo que se instaló realmente funciona.
+
+Selenium quedó en el `pom.xml` para cuando la aplicación tenga formularios. Por ahora la página principal es estática y el resto de las rutas entrega JSON, por eso las pruebas usan `HttpClient`.
 
 ## Requisitos
 
@@ -62,14 +68,18 @@ El ambiente utiliza el puerto `8081`, se puede cambiar mediante la variable `PUE
 
 La ejecución del pipeline de integración continua asociada a la primera solicitud de integración terminó con las etapas de compilación y pruebas aprobadas, se puede revisar en [CI FarmaControl, ejecución 46333377395](https://github.com/jackThend/farma-control-automatizacion/actions/runs/46333377395).
 
-![Etapas del pipeline de integración continua](evidencias/ci.png)
+![Ejecución del pipeline de integración continua](evidencias/ci.png)
 
 El pipeline de despliegue también terminó correctamente, incluyendo las pruebas de aceptación, la comprobación del rollback y las pruebas posteriores, la ejecución está disponible en [Despliegue FarmaControl, ejecución 46520543322](https://github.com/jackThend/farma-control-automatizacion/actions/runs/46520543322).
 
-![Etapas del despliegue en ambiente de prueba](evidencias/despliegue.png)
+![Ejecución del despliegue en GitHub Actions](evidencias/despliegue.png)
 
-![Registro del despliegue y rollback](evidencias/rollback.png)
+La misma secuencia se ejecutó en local con PowerShell para ver el rollback paso a paso: primero el despliegue normal y las pruebas de aceptación, después el despliegue con `--simular-fallo`, la restauración de la versión anterior y otra vez las pruebas.
+
+![Despliegue y rollback ejecutados en local](evidencias/rollback.png)
+
+En Windows la variable se define con `$env:URL_BASE="http://127.0.0.1:8081"` antes de ejecutar Maven.
 
 ## Flujo de ramas
 
-El repositorio utiliza GitFlow, la rama `main` contiene las versiones estables y `develop` reúne el desarrollo integrado, cada funcionalidad se trabaja en una rama `feature/` y se incorpora a `develop` después de revisar que compile y que las pruebas terminen correctamente, las versiones de entrega se preparan en ramas `release/` y las correcciones urgentes se realizan en ramas `hotfix/`.
+El repositorio utiliza GitFlow, la rama `main` contiene las versiones estables y `develop` reúne el desarrollo integrado, cada funcionalidad se trabaja en una rama `feature/` y se incorpora a `develop` después de revisar que compile y que las pruebas terminen correctamente. Las versiones de entrega se preparan en ramas `release/`, la versión 0.1.0 salió desde `release/0.1.0`, se fusionó en `main` con la etiqueta `v0.1.0` y luego se devolvió a `develop`. Si aparece un error en `main` se corrige en una rama `hotfix/`.
