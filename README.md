@@ -1,6 +1,12 @@
 # FarmaControl - Automatización de pruebas
 
-Proyecto Java desarrollado para el examen de Automatización de Pruebas, la aplicación expone una página de inicio y una ruta de estado para comprobar que el servicio está funcionando, mientras que el proyecto Maven incluye JUnit 5 y Selenium para las pruebas automatizadas.
+Proyecto Java desarrollado para el examen de Automatización de Pruebas. La aplicación expone una página de inicio, una ruta de estado y un listado de medicamentos, y el proyecto Maven incluye JUnit 5 y Selenium para las pruebas automatizadas.
+
+## Estrategia de pruebas
+
+Las pruebas se separaron en tres niveles. Las unitarias revisan la lógica del inventario sin levantar el servidor y son las más rápidas. Las de integración levantan el servidor en un puerto libre y comprueban las respuestas HTTP. Las de aceptación se ejecutan contra la versión ya desplegada en el ambiente de prueba, así que confirman que lo que se instaló realmente funciona.
+
+Selenium quedó en el `pom.xml` para cuando la aplicación tenga formularios. Por ahora la página principal es estática y el resto de las rutas entrega JSON, por eso las pruebas usan `HttpClient`.
 
 ## Requisitos
 
@@ -21,8 +27,59 @@ Después de la compilación se puede iniciar la aplicación con:
 java -jar target/farma-control-automatizacion-0.1.0.jar
 ```
 
-El servicio utiliza el puerto `8080` de forma predeterminada, también se puede indicar otro puerto mediante la variable de entorno `PORT`, la página principal queda disponible en `http://localhost:8080` y la comprobación de estado en `http://localhost:8080/estado`.
+El servicio utiliza el puerto `8080` de forma predeterminada, también se puede indicar otro puerto mediante la variable de entorno `PORT`, la página principal queda disponible en `http://localhost:8080`, la comprobación de estado en `http://localhost:8080/estado` y el listado de medicamentos en `http://localhost:8080/inventario`.
+
+## Pruebas automatizadas
+
+Las pruebas unitarias se encuentran en `src/test/java` y revisan el registro de medicamentos, la suma de stock, el descuento después de una venta y el rechazo de ventas con stock insuficiente, para ejecutarlas se utiliza:
+
+```bash
+mvn test
+```
+
+Las pruebas de integración tienen el sufijo `IT`, inician el servidor en un puerto disponible y realizan solicitudes HTTP a la página principal, a la ruta de estado y al inventario, se ejecutan junto con las pruebas unitarias mediante:
+
+```bash
+mvn clean verify
+```
+
+El workflow `.github/workflows/ci.yml` define el pipeline de integración continua en GitHub Actions, contiene etapas de compilación, pruebas unitarias y pruebas de integración, y se ejecuta con cambios en `main` o `develop`, además de las solicitudes de integración dirigidas a esas ramas.
+
+## Despliegue y rollback
+
+El workflow `.github/workflows/despliegue.yml` se ejecuta con cambios en `develop` y también puede iniciarse de forma manual, el pipeline compila el proyecto, copia el JAR a un ambiente de prueba, comprueba la ruta de estado y ejecuta las pruebas de aceptación contra `http://127.0.0.1:8081`.
+
+El script `scripts/entorno_prueba.py` conserva una copia del JAR anterior antes de cada despliegue, si la comprobación de estado falla se detiene el proceso, se restaura esa copia y se vuelve a comprobar el servicio, para probar este comportamiento se utiliza la opción `--simular-fallo`, que instala un archivo inválido y obliga a ejecutar el rollback.
+
+La secuencia local se ejecuta con los siguientes comandos:
+
+```bash
+mvn clean package
+python scripts/entorno_prueba.py desplegar
+URL_BASE=http://127.0.0.1:8081 mvn -Dit.test=AceptacionIT verify
+python scripts/entorno_prueba.py desplegar --simular-fallo
+URL_BASE=http://127.0.0.1:8081 mvn -Dit.test=AceptacionIT verify
+python scripts/entorno_prueba.py detener
+```
+
+El ambiente utiliza el puerto `8081`, se puede cambiar mediante la variable `PUERTO_PRUEBA` y los archivos generados se guardan en la carpeta temporal del sistema, fuera del repositorio.
+
+## Evidencias de ejecución
+
+La ejecución del pipeline de integración continua asociada a la primera solicitud de integración terminó con las etapas de compilación y pruebas aprobadas, se puede revisar en [CI FarmaControl, ejecución 46333377395](https://github.com/jackThend/farma-control-automatizacion/actions/runs/46333377395).
+
+![Ejecución del pipeline de integración continua](evidencias/ci.png)
+
+El pipeline de despliegue también terminó correctamente, incluyendo las pruebas de aceptación, la comprobación del rollback y las pruebas posteriores, la ejecución está disponible en [Despliegue FarmaControl, ejecución 46520543322](https://github.com/jackThend/farma-control-automatizacion/actions/runs/46520543322).
+
+![Ejecución del despliegue en GitHub Actions](evidencias/despliegue.png)
+
+La misma secuencia se ejecutó en local con PowerShell para ver el rollback paso a paso: primero el despliegue normal y las pruebas de aceptación, después el despliegue con `--simular-fallo`, la restauración de la versión anterior y otra vez las pruebas.
+
+![Despliegue y rollback ejecutados en local](evidencias/rollback.png)
+
+En Windows la variable se define con `$env:URL_BASE="http://127.0.0.1:8081"` antes de ejecutar Maven.
 
 ## Flujo de ramas
 
-El repositorio utiliza GitFlow, la rama `main` contiene las versiones estables y `develop` reúne el desarrollo integrado, cada funcionalidad se trabaja en una rama `feature/` y se incorpora a `develop` después de revisar que compile y que las pruebas terminen correctamente, las versiones de entrega se preparan en ramas `release/` y las correcciones urgentes se realizan en ramas `hotfix/`.
+El repositorio utiliza GitFlow, la rama `main` contiene las versiones estables y `develop` reúne el desarrollo integrado, cada funcionalidad se trabaja en una rama `feature/` y se incorpora a `develop` después de revisar que compile y que las pruebas terminen correctamente. Las versiones de entrega se preparan en ramas `release/`, la versión 0.1.0 salió desde `release/0.1.0`, se fusionó en `main` con la etiqueta `v0.1.0` y luego se devolvió a `develop`. Si aparece un error en `main` se corrige en una rama `hotfix/`.
