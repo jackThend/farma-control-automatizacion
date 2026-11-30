@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 from urllib.request import urlopen
 
+# rutas del ambiente de prueba
 RAIZ = Path(__file__).resolve().parent.parent
 ENTORNO = Path(os.environ.get("FARMACONTROL_ENTORNO", Path(tempfile.gettempdir()) / "farmacontrol-prueba"))
 JAR_GENERADO = RAIZ / "target" / "farma-control-automatizacion-0.1.0.jar"
@@ -50,11 +51,13 @@ def iniciar_servidor():
 def comprobar_salud():
     direccion = "http://127.0.0.1:" + str(PUERTO) + "/estado"
     intento = 0
+    # se prueba varias veces porque java se demora en levantar
     while intento < 20:
         try:
             with urlopen(direccion, timeout=2) as respuesta:
-                contenido = respuesta.read().decode("utf-8")
-                if respuesta.status == 200 and '"estado":"ok"' in contenido:
+                datos_temp = respuesta.read().decode("utf-8")
+                # print("respuesta estado:", datos_temp)
+                if respuesta.status == 200 and '"estado":"ok"' in datos_temp:
                     print("Comprobacion de estado correcta")
                     return True
         except Exception:
@@ -84,11 +87,13 @@ def desplegar(simular_fallo):
         print("No se encontro el JAR, primero ejecuta mvn clean package")
         return 1
     ENTORNO.mkdir(parents=True, exist_ok=True)
+    # respaldo del jar actual para el rollback
     if JAR_ACTUAL.exists():
         shutil.copy2(JAR_ACTUAL, JAR_ANTERIOR)
         print("Respaldo de la version actual creado")
     detener_servidor()
     if simular_fallo:
+        # se instala un archivo malo para que falle y haga rollback
         JAR_ACTUAL.write_text("archivo invalido para comprobar rollback", encoding="utf-8")
         print("Se instalara un archivo invalido para comprobar el rollback")
     else:
