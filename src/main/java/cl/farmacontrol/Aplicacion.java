@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 public class Aplicacion {
 
     public static void main(String[] args) throws IOException {
+        // puerto por defecto o el de la variable de entorno
         int puerto = 8080;
         String puertoEntorno = System.getenv("PORT");
         if (puertoEntorno != null && !puertoEntorno.isBlank()) {
@@ -26,10 +27,12 @@ public class Aplicacion {
     }
 
     static HttpServer crearServidor(int puerto) throws IOException {
+        // datos de prueba del inventario
         GestorInventario gestor = new GestorInventario();
         gestor.registrarMedicamento("Paracetamol", 20);
         gestor.registrarMedicamento("Ibuprofeno", 15);
 
+        // rutas del servidor
         HttpServer servidor = HttpServer.create(new InetSocketAddress(puerto), 0);
         servidor.createContext("/", new ManejadorInicio());
         servidor.createContext("/estado", new ManejadorEstado());

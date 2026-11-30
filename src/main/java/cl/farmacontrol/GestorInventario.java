@@ -7,15 +7,17 @@ public class GestorInventario {
     private final Map<String, Integer> medicamentos = new LinkedHashMap<>();
 
     public void registrarMedicamento(String nombre, int cantidad) {
+        // validacion de datos del medicamento
         if (nombre == null || nombre.isBlank()) {
             throw new IllegalArgumentException("El nombre del medicamento es obligatorio");
         }
         if (cantidad < 0) {
             throw new IllegalArgumentException("La cantidad no puede ser negativa");
         }
-        String nombreMedicamento = nombre.trim();
-        int stockActual = medicamentos.getOrDefault(nombreMedicamento, 0);
-        medicamentos.put(nombreMedicamento, stockActual + cantidad);
+        // si ya existe se suma al stock que tenia
+        String aux = nombre.trim();
+        int stockActual = medicamentos.getOrDefault(aux, 0);
+        medicamentos.put(aux, stockActual + cantidad);
     }
 
     public int consultarStock(String nombre) {
@@ -30,6 +32,7 @@ public class GestorInventario {
             throw new IllegalArgumentException("La cantidad debe ser mayor que cero");
         }
         int stockActual = consultarStock(nombre);
+        //control de stock antes de la venta
         if (cantidad > stockActual) {
             throw new IllegalStateException("Stock insuficiente para realizar la venta");
         }
@@ -37,6 +40,7 @@ public class GestorInventario {
     }
 
     public String obtenerResumenJson() {
+        // armado del json a mano para no agregar otra libreria
         String resumen = "{\"medicamentos\":[";
         int contador = 0;
         for (Map.Entry<String, Integer> medicamento : medicamentos.entrySet()) {
