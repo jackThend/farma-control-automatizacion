@@ -1,0 +1,36 @@
+name: Despliegue FarmaControl
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+jobs:
+  despliegue-prueba:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+      - name: Configurar Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Compilación y empaquetado
+        run: mvn --batch-mode --no-transfer-progress clean package
+      - name: Despliegue en ambiente de prueba
+        run: python scripts/entorno_prueba.py desplegar
+      - name: Pruebas de aceptación
+        run: mvn --batch-mode --no-transfer-progress -Dit.test=AceptacionIT verify
+        env:
+          URL_BASE: http://127.0.0.1:8081
+      - name: Comprobación de rollback
+        run: python scripts/entorno_prueba.py desplegar --simular-fallo
+      - name: Pruebas después del rollback
+        run: mvn --batch-mode --no-transfer-progress -Dit.test=AceptacionIT verify
+        env:
+          URL_BASE: http://127.0.0.1:8081
+      - name: Detener ambiente de prueba
+        if: always()
+        run: python scripts/entorno_prueba.py detener
