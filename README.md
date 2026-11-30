@@ -39,6 +39,37 @@ mvn clean verify
 
 El workflow `.github/workflows/ci.yml` define el pipeline de integración continua en GitHub Actions, contiene etapas de compilación, pruebas unitarias y pruebas de integración, y se ejecuta con cambios en `main` o `develop`, además de las solicitudes de integración dirigidas a esas ramas.
 
+## Despliegue y rollback
+
+El workflow `.github/workflows/despliegue.yml` se ejecuta con cambios en `develop` y también puede iniciarse de forma manual, el pipeline compila el proyecto, copia el JAR a un ambiente de prueba, comprueba la ruta de estado y ejecuta las pruebas de aceptación contra `http://127.0.0.1:8081`.
+
+El script `scripts/entorno_prueba.py` conserva una copia del JAR anterior antes de cada despliegue, si la comprobación de estado falla se detiene el proceso, se restaura esa copia y se vuelve a comprobar el servicio, para probar este comportamiento se utiliza la opción `--simular-fallo`, que instala un archivo inválido y obliga a ejecutar el rollback.
+
+La secuencia local se ejecuta con los siguientes comandos:
+
+```bash
+mvn clean package
+python scripts/entorno_prueba.py desplegar
+URL_BASE=http://127.0.0.1:8081 mvn -Dit.test=AceptacionIT verify
+python scripts/entorno_prueba.py desplegar --simular-fallo
+URL_BASE=http://127.0.0.1:8081 mvn -Dit.test=AceptacionIT verify
+python scripts/entorno_prueba.py detener
+```
+
+El ambiente utiliza el puerto `8081`, se puede cambiar mediante la variable `PUERTO_PRUEBA` y los archivos generados se guardan en la carpeta temporal del sistema, fuera del repositorio.
+
+## Evidencias de ejecución
+
+La ejecución del pipeline de integración continua asociada a la primera solicitud de integración terminó con las etapas de compilación y pruebas aprobadas, se puede revisar en [CI FarmaControl, ejecución 46333377395](https://github.com/jackThend/farma-control-automatizacion/actions/runs/46333377395).
+
+![Etapas del pipeline de integración continua](evidencias/ci.png)
+
+El pipeline de despliegue también terminó correctamente, incluyendo las pruebas de aceptación, la comprobación del rollback y las pruebas posteriores, la ejecución está disponible en [Despliegue FarmaControl, ejecución 46520543322](https://github.com/jackThend/farma-control-automatizacion/actions/runs/46520543322).
+
+![Etapas del despliegue en ambiente de prueba](evidencias/despliegue.png)
+
+![Registro del despliegue y rollback](evidencias/rollback.png)
+
 ## Flujo de ramas
 
 El repositorio utiliza GitFlow, la rama `main` contiene las versiones estables y `develop` reúne el desarrollo integrado, cada funcionalidad se trabaja en una rama `feature/` y se incorpora a `develop` después de revisar que compile y que las pruebas terminen correctamente, las versiones de entrega se preparan en ramas `release/` y las correcciones urgentes se realizan en ramas `hotfix/`.
