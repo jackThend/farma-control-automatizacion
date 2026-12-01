@@ -24,7 +24,7 @@ mvn clean package
 Después de la compilación se puede iniciar la aplicación con:
 
 ```bash
-java -jar target/farma-control-automatizacion-0.1.1.jar
+java -jar target/farma-control-automatizacion-0.1.2.jar
 ```
 
 El servicio utiliza el puerto `8080` de forma predeterminada, también se puede indicar otro puerto mediante la variable de entorno `PORT`, la página principal queda disponible en `http://localhost:8080`, la comprobación de estado en `http://localhost:8080/estado` y el listado de medicamentos en `http://localhost:8080/inventario`.
@@ -82,4 +82,4 @@ En Windows la variable se define con `$env:URL_BASE="http://127.0.0.1:8081"` ant
 
 ## Flujo de ramas
 
-El repositorio utiliza GitFlow, la rama `main` contiene las versiones estables y `develop` reúne el desarrollo integrado, cada funcionalidad se trabaja en una rama `feature/` y se incorpora a `develop` después de revisar que compile y que las pruebas terminen correctamente, por su parte las versiones de entrega se preparan en ramas `release/`, por ejemplo la versión 0.1.0 salió desde `release/0.1.0` y la 0.1.1, que agrega comentarios al código, desde `release/0.1.1`, ambas se fusionaron en `main` con su etiqueta y luego se devolvieron a `develop`, y en caso de aparecer un error en `main` se corrige en una rama `hotfix/`.
+El repositorio utiliza GitFlow, la rama `main` contiene las versiones estables y `develop` reúne el desarrollo integrado, cada funcionalidad se trabaja en una rama `feature/` y se incorpora a `develop` después de revisar que compile y que las pruebas terminen correctamente, por su parte las versiones de entrega se preparan en ramas `release/`, por ejemplo la versión 0.1.0 salió desde `release/0.1.0`, la 0.1.1, que agrega comentarios al código, desde `release/0.1.1` y la 0.1.2, que suma las pruebas de cantidades, desde `release/0.1.2`, todas se fusionaron en `main` con su etiqueta y luego se devolvieron a `develop`, y en caso de aparecer un error en `main` se corrige en una rama `hotfix/`.
