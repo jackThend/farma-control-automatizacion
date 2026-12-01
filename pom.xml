@@ -6,7 +6,7 @@
 
     <groupId>cl.farmacontrol</groupId>
     <artifactId>farma-control-automatizacion</artifactId>
-    <version>0.1.1</version>
+    <version>0.1.2</version>
     <name>FarmaControl Automatización</name>
     <description>Aplicación simple para el examen de automatización de pruebas</description>
 
