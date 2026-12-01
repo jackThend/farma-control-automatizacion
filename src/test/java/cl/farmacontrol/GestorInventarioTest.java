@@ -47,6 +47,6 @@ public class GestorInventarioTest {
     public void rechazarVentaConCantidadCero() {
         GestorInventario gestor = new GestorInventario();
         gestor.registrarMedicamento("Paracetamol", 10);
-        assertThrows(IllegalStateException.class, () -> gestor.descontarStock("Paracetamol", 0));
+        assertThrows(IllegalArgumentException.class, () -> gestor.descontarStock("Paracetamol", 0));
     }
 }
