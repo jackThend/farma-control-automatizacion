@@ -12,7 +12,7 @@ from urllib.request import urlopen
 # rutas del ambiente de prueba
 RAIZ = Path(__file__).resolve().parent.parent
 ENTORNO = Path(os.environ.get("FARMACONTROL_ENTORNO", Path(tempfile.gettempdir()) / "farmacontrol-prueba"))
-JAR_GENERADO = RAIZ / "target" / "farma-control-automatizacion-0.1.1.jar"
+JAR_GENERADO = RAIZ / "target" / "farma-control-automatizacion-0.1.2.jar"
 JAR_ACTUAL = ENTORNO / "actual.jar"
 JAR_ANTERIOR = ENTORNO / "anterior.jar"
 ARCHIVO_PID = ENTORNO / "servidor.pid"
