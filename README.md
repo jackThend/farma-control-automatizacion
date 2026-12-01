@@ -31,7 +31,7 @@ El servicio utiliza el puerto `8080` de forma predeterminada, también se puede 
 
 ## Pruebas automatizadas
 
-Las pruebas unitarias se encuentran en `src/test/java` y revisan el registro de medicamentos, la suma de stock, el descuento después de una venta y el rechazo de ventas con stock insuficiente, para ejecutarlas se utiliza:
+Las pruebas unitarias se encuentran en `src/test/java` y revisan el registro de medicamentos, la suma de stock, el descuento después de una venta, el rechazo de ventas con stock insuficiente y la validación de cantidades negativas o en cero, para ejecutarlas se utiliza:
 
 ```bash
 mvn test
